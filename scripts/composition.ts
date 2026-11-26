@@ -48,12 +48,16 @@ export function presetRow(composition: z.infer<typeof compositionSchema>) {
 	);
 }
 
+export function childPlugins(entry: z.infer<typeof pluginSchema>) {
+	return pluginsSchema.parse(entry.config);
+}
+
 export function flattenPlugins(
 	rows: z.infer<typeof pluginsSchema>,
 ): z.infer<typeof pluginsSchema> {
 	return rows.flatMap((entry) => [
 		entry,
-		...(entry.group ? flattenPlugins(pluginsSchema.parse(entry.config)) : []),
+		...(entry.group ? flattenPlugins(childPlugins(entry)) : []),
 	]);
 }
 

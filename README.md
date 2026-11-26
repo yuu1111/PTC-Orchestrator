@@ -6,14 +6,15 @@
 
 ## 組み込みPTCとの差
 
-DSH 0.2.0-rc.2 の組み込みPTCをコピーし、IDA限定のMCP制御を追加している
+DSH 0.2.2-rc.5 の組み込みPTCを基準に、IDA限定のMCP制御を追加している
 自動追従する継承ではなく独立した構成として管理する
 
 - プリセットID: `ptc-orchestrator`
 - 表示名: `PTC-Orchestrator`
 - このプリセットのMCPは `idalib` のみ
 - 組み込みPTCとHost全体のMCP設定は上書きしない
-- MCP以外のPTCプラグイン構成は維持している
+- 組み込みPTCと異なり、既存の子Agent中断は維持し、スケジュールとOfficeツールは有効にしない
+- CodexとClaude Codeへの外部委任、Workflow、Ralph、プラグイン管理とマーケットは無効のまま
 - 役割別の委任、ローカルモデル固定、API費用上限は未実装
 
 ## IDA限定の仕組み
@@ -46,8 +47,7 @@ npm run check:upstream -- "<DSHのインストール先>/node_modules/@deepseek-
 ```
 
 `npm run check` は最初にHostコードをビルドし、品質チェックとテストを実行する
-上流比較ではIDA制御プラグインだけを除外し、残りのPTC構成が一致するかを検証する
-プラグイン削減を始めた後は、その変更も比較方針へ反映する
+上流比較ではIDA制御と上記のローカルポリシーの差分を明示し、それ以外のPTC構成が一致するかを検証する
 
 - `@yuu1111/quality-check`: Biome、型検査、Knip、コード、コメント、文書、TSDocの7系統を実行
 - `@yuu1111/biome-config`: Biomeの共通設定とcoreルール
