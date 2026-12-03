@@ -32,7 +32,7 @@
 		}
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.5.15",
+		"@biomejs/biome": "^2.6.10",
 		"@deepseek-ai/cordis": "^4.0.4",
 		"@deepseek-ai/cordis-plugin-loader": "^1.0.5",
 		"@deepseek-ai/dsh-agent": "^0.2.0-rc.2",
@@ -45,12 +45,14 @@
 		"@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
 		"@types/js-yaml": "^4.0.9",
 		"@types/node": "^26.6.5",
-		"@yuu1111/biome-config": "^2.2.2",
+		"@yuu1111/biome-config": "^2.2.9",
 		"@yuu1111/knip-config": "^2.1.0",
-		"@yuu1111/quality-check": "^5.3.1",
+		"@yuu1111/oxc-config": "^0.1.0",
+		"@yuu1111/quality-check": "^7.0.3",
 		"@yuu1111/tsconfig": "^1.0.8",
 		"js-yaml": "^4.3.2",
 		"knip": "^6.41.0",
+		"oxlint": "^1.96.0",
 		"typescript": "^7.0.2"
 	},
 	"dependencies": {

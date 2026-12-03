@@ -5,13 +5,16 @@
 	"biome": {
 		"enabled": true
 	},
+	"oxlint": {
+		"enabled": true
+	},
 	"typecheck": {
 		"enabled": true
 	},
 	"knip": {
 		"enabled": true
 	},
-	"code-style-check": {
+	"code": {
 		"enabled": true,
 		"includes": [
 			"src/**/*.ts",
@@ -20,7 +23,7 @@
 			"knip.ts"
 		]
 	},
-	"comment-check": {
+	"comment": {
 		"enabled": true,
 		"includes": [
 			"src/**/*.ts",
@@ -29,14 +32,14 @@
 			"knip.ts"
 		]
 	},
-	"document-style-check": {
+	"markdown": {
 		"enabled": true,
 		"includes": [
 			"README.md",
 			"AGENTS.md"
 		]
 	},
-	"tsdoc-check": {
+	"tsdoc": {
 		"enabled": true,
 		"includes": [
 			"src/**/*.ts",

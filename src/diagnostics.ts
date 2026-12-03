@@ -57,7 +57,9 @@ async function inspectAgent(
 		agent: target,
 		signal,
 	});
-	if (result.isError) throw new Error("PTC resource-denial probe failed");
+	if (result.isError) {
+		throw new Error("PTC resource-denial probe failed");
+	}
 	const value = z
 		.object({ result: z.object({ blocked: z.number() }) })
 		.parse(result.value);
@@ -176,17 +178,19 @@ export function registerDiagnostics(
 					"Verify IDA-only MCP exposure without requesting a model response",
 				handler: async ({ agent, rawInput, signal }) => {
 					const option = rawInput.trim();
-					if (option !== "" && option !== "child")
+					if (option !== "" && option !== "child") {
 						return {
 							kind: "error",
 							text: "Usage: /orchestrator-check [child]",
 						};
+					}
 					const parent = await inspectAgent(inner, agent, ready, signal);
-					if (option === "")
+					if (option === "") {
 						return {
 							kind: parent.passed ? "success" : "error",
 							text: JSON.stringify({ parent }),
 						};
+					}
 					const childResult = await inspectChild(inner, agent, ready, signal);
 					const control = await inspectControl(inner, agent, signal);
 					return {

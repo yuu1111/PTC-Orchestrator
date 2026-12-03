@@ -22,20 +22,28 @@ export interface SdkMetrics {
 
 function mapBody(sdk: string, mapName: string): string {
 	const marker = new RegExp(`^interface ${mapName} [{]`, "m").exec(sdk);
-	if (!marker) throw new Error(`Missing SDK map: ${mapName}`);
+	if (!marker) {
+		throw new Error(`Missing SDK map: ${mapName}`);
+	}
 	const tail = sdk.slice(marker.index + marker[0].length);
 	const end = tail.startsWith("}") ? 0 : /^}/m.exec(tail)?.index;
-	if (end === undefined) throw new Error(`Unterminated SDK map: ${mapName}`);
+	if (end === undefined) {
+		throw new Error(`Unterminated SDK map: ${mapName}`);
+	}
 	return tail.slice(0, end);
 }
 
 function memberName(key: string): string {
 	if (key.startsWith('"')) {
 		const name: unknown = JSON.parse(key);
-		if (typeof name !== "string") throw new Error("Invalid SDK member key");
+		if (typeof name !== "string") {
+			throw new Error("Invalid SDK member key");
+		}
 		return name;
 	}
-	if (key.startsWith("'")) return key.slice(1, -1);
+	if (key.startsWith("'")) {
+		return key.slice(1, -1);
+	}
 	return key;
 }
 
@@ -58,15 +66,18 @@ function memberStarts(body: string) {
 			/^ {2}([A-Za-z_$][\w$]*|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'):/.exec(
 				text,
 			)?.[1];
-		if (!key) continue;
+		if (!key) {
+			continue;
+		}
 		starts.push({
 			name: memberName(key),
 			start: descriptionStart ?? line.index,
 		});
 		descriptionStart = undefined;
 	}
-	if (inComment || descriptionStart !== undefined)
+	if (inComment || descriptionStart !== undefined) {
 		throw new Error("Unattached SDK description");
+	}
 	return starts;
 }
 
@@ -75,15 +86,17 @@ function mapMembers(sdk: string, mapName: string): Map<string, number> {
 	const starts = memberStarts(body);
 	const members = new Map<string, number>();
 	for (const [index, member] of starts.entries()) {
-		if (members.has(member.name))
+		if (members.has(member.name)) {
 			throw new Error(`Duplicate SDK member: ${member.name}`);
+		}
 		members.set(
 			member.name,
 			(starts[index + 1]?.start ?? body.length) - member.start,
 		);
 	}
-	if (members.size === 0 && body.trim())
+	if (members.size === 0 && body.trim()) {
 		throw new Error(`Unrecognized SDK members in ${mapName}`);
+	}
 	return members;
 }
 
@@ -95,17 +108,20 @@ function groupName(name: string): string {
 			"list_mcp_resource_templates",
 			"read_mcp_resource",
 		].includes(name)
-	)
+	) {
 		return "IDA/MCP";
+	}
 	if (
 		["imagegen", "image_generate", "video_generate", "x_search"].includes(name)
-	)
+	) {
 		return "subscription media/search";
+	}
 	if (
 		name.startsWith("subagent") ||
 		["list_agents", "send_message", "interrupt_agent"].includes(name)
-	)
+	) {
 		return "delegation";
+	}
 	return "other";
 }
 
@@ -119,8 +135,9 @@ export function summarizeSdk(sdk: string): SdkMetrics {
 	if (
 		args.size !== outputs.size ||
 		[...args.keys()].some((name) => !outputs.has(name))
-	)
+	) {
 		throw new Error("SDK argument/output members do not match");
+	}
 	const tools = [...args]
 		.map(([name, argsChars]) => {
 			const outputChars = outputs.get(name) ?? 0;
