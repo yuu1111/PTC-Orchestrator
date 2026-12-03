@@ -64,7 +64,9 @@ async function fixture(options: { failLocal?: boolean } = {}) {
 		ctx.plugin(McpResources),
 	];
 	await Promise.all(services.map((fiber) => fiber.await()));
-	for (const fiber of services) assert.equal(fiber.state, 2);
+	for (const fiber of services) {
+		assert.equal(fiber.state, 2);
+	}
 	const clients: {
 		ctx: Context;
 		config: unknown;
@@ -84,8 +86,9 @@ async function fixture(options: { failLocal?: boolean } = {}) {
 		inject: ["tools", "systemPrompt", "mcpResources"],
 		Config,
 		apply(clientCtx: Context, config: z.infer<typeof Config>) {
-			if (options.failLocal && scopeOf(clientCtx) !== undefined)
+			if (options.failLocal && scopeOf(clientCtx) !== undefined) {
 				throw new Error("Fixture client activation failed");
+			}
 			const client: {
 				ctx: Context;
 				config: unknown;
@@ -525,12 +528,14 @@ for (const source of ["missing", "disabled", "wrong-server"] as const) {
 	test(`Configured ${source} source fails before an Agent-local client can activate`, async () => {
 		const f = await fixture();
 		try {
-			if (source === "disabled")
+			if (source === "disabled") {
 				await f.ctx.loader.update("fixture-idalib", { disabled: true });
-			if (source === "wrong-server")
+			}
+			if (source === "wrong-server") {
 				await f.ctx.loader.update("fixture-idalib", {
 					config: { ...connectionConfig, serverName: "wrong-server" },
 				});
+			}
 			await f.ctx.loader.await();
 			const before = f.clients.length;
 			let modelSteps = 0;

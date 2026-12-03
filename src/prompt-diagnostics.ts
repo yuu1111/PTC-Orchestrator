@@ -78,10 +78,12 @@ async function inspectPrompt(
 			{ messages: [], turn: 1, step: 1, signal },
 			async () => ({ kind: "enter", messages: [] }),
 		);
-	if (decision.kind !== "enter")
+	if (decision.kind !== "enter") {
 		throw new Error("Initial prompt preparation was rejected");
-	if (target.status !== "idle" || target.inbox.nextTurn.length > 0)
+	}
+	if (target.status !== "idle" || target.inbox.nextTurn.length > 0) {
 		throw new Error("Prompt measurement must not start an Agent driver");
+	}
 	const prepared = new Map(
 		[...decision.messages, ...target.inbox.nextStep].map((message) => [
 			message.id,
@@ -141,10 +143,11 @@ async function measureRoute(
 	const model = provider
 		? (await ctx.llm.listModels(provider))[0]?.id
 		: owner.options.model;
-	if (!model)
+	if (!model) {
 		throw new Error(
 			"The selected provider advertises no model for measurement",
 		);
+	}
 	const sessions = sessionsSchema.parse(
 		await ctx.loader.import("@deepseek-ai/dsh-session"),
 	);
@@ -192,11 +195,12 @@ export function registerPromptDiagnostics(
 					"Measure rendered prompt and PTC SDK sizes without calling a model",
 				handler: async ({ agent, rawInput, signal }) => {
 					const provider = rawInput.trim() || undefined;
-					if (provider?.includes(" "))
+					if (provider?.includes(" ")) {
 						return {
 							kind: "error",
 							text: "Usage: /orchestrator-prompt [provider-id]",
 						};
+					}
 					const result = await measureRoute(
 						inner,
 						agent,

@@ -70,7 +70,9 @@ export async function installAgentPolicy(
 		await ctx.loader.import("@deepseek-ai/dsh-scope"),
 	);
 	const key = scopes.scopeOf(ctx);
-	if (key === undefined) throw new Error("IDA policy requires an Agent scope");
+	if (key === undefined) {
+		throw new Error("IDA policy requires an Agent scope");
+	}
 	let disposed = false;
 	let mask: (() => void) | undefined;
 	let signature: string | undefined;
@@ -80,14 +82,18 @@ export async function installAgentPolicy(
 	let connectionReady = false;
 
 	const refreshTools = () => {
-		if (disposed || refreshing) return;
+		if (disposed || refreshing) {
+			return;
+		}
 		const allow = ctx.tools
 			.schemas(inheritedScope)
 			.map((tool) => tool.name)
 			.filter((tool) => !tool.startsWith("mcp__") && tool !== "run_code")
 			.sort();
 		const next = JSON.stringify(allow);
-		if (next === signature) return;
+		if (next === signature) {
+			return;
+		}
 		refreshing = true;
 		try {
 			mask?.();
@@ -99,21 +105,28 @@ export async function installAgentPolicy(
 	};
 
 	const refreshPrompts = (): Promise<void> => {
-		if (disposed) return Promise.resolve();
-		if (promptTask) return promptTask;
+		if (disposed) {
+			return Promise.resolve();
+		}
+		if (promptTask) {
+			return promptTask;
+		}
 		promptTask = Promise.resolve()
 			.then(async () => {
 				const assembly = await ctx.systemPrompt.assemble({
 					scope: inheritedScope,
 				});
 				for (const section of assembly.sections) {
-					if (disposed) return;
+					if (disposed) {
+						return;
+					}
 					if (
 						!section.name.startsWith("mcp:") ||
 						section.name === "mcp:idalib" ||
 						shadows.has(section.name)
-					)
+					) {
 						continue;
+					}
 					shadows.set(
 						section.name,
 						ctx.systemPrompt.section({
@@ -135,15 +148,18 @@ export async function installAgentPolicy(
 		disposed = true;
 		await promptTask;
 		mask?.();
-		for (const remove of shadows.values()) remove();
+		for (const remove of shadows.values()) {
+			remove();
+		}
 	});
 	ctx.tools.guard((execution) => {
 		if (resources.has(execution.name)) {
 			const requested = z
 				.object({ server: z.literal("idalib") })
 				.safeParse(execution.arguments);
-			if (!connectionReady || !requested.success)
+			if (!connectionReady || !requested.success) {
 				return "PTC-Orchestrator permits only its configured IDA MCP resources";
+			}
 		}
 		if (execution.name.startsWith("mcp__")) {
 			const inherited = ctx.tools.get(execution.name, inheritedScope);
@@ -153,8 +169,9 @@ export async function installAgentPolicy(
 				!visible ||
 				visible === inherited ||
 				!execution.name.startsWith("mcp__idalib__")
-			)
+			) {
 				return "Inherited MCP tools are unavailable in PTC-Orchestrator";
+			}
 		}
 		return undefined;
 	});
@@ -175,8 +192,9 @@ export async function installAgentPolicy(
 	const source = ctx.loader.resolve(settings.sourceEntry);
 	const config = connectionSchema.parse(source.fiber?.config);
 	const runtime = source.fiber?.runtime;
-	if (source.disabled || !runtime || source.fiber?.state !== 2)
+	if (source.disabled || !runtime || source.fiber?.state !== 2) {
 		throw new Error("Configured Host IDA MCP entry is not active");
+	}
 	const client = z
 		.custom<Plugin>(
 			(value) =>
@@ -189,14 +207,16 @@ export async function installAgentPolicy(
 		.parse(await ctx.loader.import(source.options.name));
 	const connection = ctx.plugin(client, config);
 	await connection.await();
-	if (connection.state !== 2)
+	if (connection.state !== 2) {
 		throw new Error("Agent-local IDA MCP client failed to activate");
+	}
 	connectionReady = true;
 	return async () => {
 		refreshTools();
 		await refreshPrompts();
-		if (connection.state !== 2)
+		if (connection.state !== 2) {
 			throw new Error("Agent-local IDA MCP client is unavailable");
+		}
 	};
 }
 
@@ -205,17 +225,21 @@ export async function apply(ctx: Context, settings: Settings) {
 		await ctx.loader.import("@deepseek-ai/dsh-scope"),
 	);
 	const composition = scopes.scopeOf(ctx);
-	if (composition === undefined)
+	if (composition === undefined) {
 		throw new Error("IDA policy belongs inside an Agent preset");
+	}
 	const installations = new Map<
 		Agent,
 		{ fiber: Fiber; refresh?: () => Promise<void> }
 	>();
 	const ensure = (agent: Agent) => {
-		if (!scopes.scopeChainOf(scopes.scopeOf(agent.ctx)).includes(composition))
+		if (!scopes.scopeChainOf(scopes.scopeOf(agent.ctx)).includes(composition)) {
 			return undefined;
+		}
 		const existing = installations.get(agent);
-		if (existing) return existing;
+		if (existing) {
+			return existing;
+		}
 		const state: { fiber: Fiber; refresh?: () => Promise<void> } = {
 			fiber: agent.ctx.plugin({
 				name: "agent-ida-policy",
@@ -248,22 +272,27 @@ export async function apply(ctx: Context, settings: Settings) {
 		const state = ensure(agent);
 		if (state) {
 			await state.fiber.await();
-			if (state.fiber.state !== 2 || !state.refresh)
+			if (state.fiber.state !== 2 || !state.refresh) {
 				throw new Error("IDA-only MCP policy is not ready");
+			}
 			await state.refresh();
 		}
 		return next();
 	});
 	const ready = async (agent: Agent) => {
 		const state = ensure(agent);
-		if (!state)
+		if (!state) {
 			throw new Error("Agent does not belong to this preset revision");
+		}
 		await state.fiber.await();
-		if (state.fiber.state !== 2 || !state.refresh)
+		if (state.fiber.state !== 2 || !state.refresh) {
 			throw new Error("IDA-only MCP policy is not ready");
+		}
 		await state.refresh();
 	};
 	registerDiagnostics(ctx, ready);
 	registerPromptDiagnostics(ctx, ready);
-	for (const agent of ctx.agents.list()) await ensure(agent)?.fiber.await();
+	for (const agent of ctx.agents.list()) {
+		await ensure(agent)?.fiber.await();
+	}
 }

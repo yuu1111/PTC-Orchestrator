@@ -13,12 +13,15 @@ export const provide = ["ptcOrchestratorRuntime"];
 
 export function apply(ctx: Context) {
 	const key = "ptc-orchestrator-ida-only";
-	if (ctx.loader.builtins[key])
+	if (ctx.loader.builtins[key]) {
 		throw new Error("PTC-Orchestrator policy runtime is already registered");
+	}
 	ctx.effect(() => {
 		ctx.loader.builtins[key] = policy;
 		return () => {
-			if (ctx.loader.builtins[key] === policy) delete ctx.loader.builtins[key];
+			if (ctx.loader.builtins[key] === policy) {
+				delete ctx.loader.builtins[key];
+			}
 		};
 	});
 	ctx.provide("ptcOrchestratorRuntime", true);

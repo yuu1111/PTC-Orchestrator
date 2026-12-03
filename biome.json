@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
 	"files": {
 		"includes": [
 			"**",
@@ -8,7 +8,6 @@
 		]
 	},
 	"extends": [
-		"@yuu1111/biome-config/biome",
-		"@yuu1111/biome-config/plugins/core"
+		"@yuu1111/biome-config/biome"
 	]
 }
