@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { renderToolsSdk } from "@deepseek-ai/dsh-tools";
+import { renderToolsSdk } from "@deepseek-ai/dsh-tool-registry-ptc";
 import { summarizeSdk } from "../src/prompt-metrics.ts";
 
 function sdkText(args: string[], outputs: string[], newline = "\n") {

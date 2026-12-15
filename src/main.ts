@@ -7,6 +7,7 @@ import type {} from "@deepseek-ai/dsh-tools";
 import { z } from "zod";
 import { registerDiagnostics } from "./diagnostics.ts";
 import { registerPromptDiagnostics } from "./prompt-diagnostics.ts";
+import { listTools } from "./tool-list.ts";
 
 export const name = "ptc-orchestrator-ida-only";
 export const inject = ["agents", "loader", "tools", "systemPrompt"];
@@ -85,8 +86,7 @@ export async function installAgentPolicy(
 		if (disposed || refreshing) {
 			return;
 		}
-		const allow = ctx.tools
-			.schemas(inheritedScope)
+		const allow = listTools(ctx.tools, inheritedScope)
 			.map((tool) => tool.name)
 			.filter((tool) => !tool.startsWith("mcp__") && tool !== "run_code")
 			.sort();

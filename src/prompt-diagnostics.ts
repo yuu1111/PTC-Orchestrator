@@ -71,11 +71,17 @@ async function inspectPrompt(
 	const api = agentSchema.parse(
 		await ctx.loader.import("@deepseek-ai/dsh-agent"),
 	);
+	const current = target.model?.current();
+	const { provider, model } = current ?? target.options;
+	if (!provider || !model) {
+		throw new Error("Prompt measurement requires a provider and model");
+	}
+	const modelSelection = current ?? { provider, model };
 	const decision = await api
 		.agentEvents(ctx, target)
 		.waterfall(
 			"agent/pre-step",
-			{ messages: [], turn: 1, step: 1, signal },
+			{ modelSelection, messages: [], turn: 1, step: 1, signal },
 			async () => ({ kind: "enter", messages: [] }),
 		);
 	if (decision.kind !== "enter") {
@@ -111,8 +117,8 @@ async function inspectPrompt(
 		0,
 	);
 	return {
-		provider: target.options.provider,
-		model: target.options.model,
+		provider,
+		model,
 		cwd: target.session.header.cwd,
 		unit: "UTF-16 code units",
 		preparation: "entered pre-step hooks; Agent driver remained idle",
@@ -139,10 +145,11 @@ async function measureRoute(
 	ready: (agent: Agent) => Promise<void>,
 	signal: AbortSignal,
 ) {
-	const selectedProvider = provider ?? owner.options.provider;
+	const selected = owner.model?.current() ?? owner.options;
+	const selectedProvider = provider ?? selected.provider;
 	const model = provider
 		? (await ctx.llm.listModels(provider))[0]?.id
-		: owner.options.model;
+		: selected.model;
 	if (!model) {
 		throw new Error(
 			"The selected provider advertises no model for measurement",

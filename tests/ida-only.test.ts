@@ -4,7 +4,10 @@ import { Context } from "@deepseek-ai/cordis";
 import Loader from "@deepseek-ai/cordis-plugin-loader";
 import McpResources from "@deepseek-ai/dsh-mcp-resources";
 import { createScope, type ScopeKey, scopeOf } from "@deepseek-ai/dsh-scope";
+import { SessionDataService } from "@deepseek-ai/dsh-session-data";
+import { SessionProjectionRegistry } from "@deepseek-ai/dsh-session-projection";
 import SystemPrompt from "@deepseek-ai/dsh-system-prompt";
+import * as Native from "@deepseek-ai/dsh-tool-registry-native";
 import ToolRuntime, { type ToolDefinition } from "@deepseek-ai/dsh-tools";
 import { z } from "zod";
 import { installAgentPolicy } from "../src/main.ts";
@@ -43,28 +46,40 @@ async function dispatch(
 ) {
 	const result: unknown = await Reflect.apply(ctx.tools.execute, ctx.tools, [
 		{
-			callId: "fixture-call",
-			name,
-			arguments: args,
+			calls: [
+				{
+					type: "tool-call",
+					id: "fixture-call",
+					name,
+					arguments: JSON.stringify(args),
+				},
+			],
 			agent: key,
 			signal: new AbortController().signal,
 		},
 	]);
 	return z
 		.object({ isError: z.boolean(), content: z.array(z.unknown()) })
-		.parse(result);
+		.parse(
+			z
+				.object({ results: z.tuple([z.object({ result: z.unknown() })]) })
+				.parse(result).results[0].result,
+		);
 }
 
 async function fixture(options: { failLocal?: boolean } = {}) {
 	const ctx = new Context();
 	const services = [
 		ctx.plugin(Loader),
-		ctx.plugin(ToolRuntime),
+		ctx.plugin(SessionDataService, []),
+		ctx.plugin(SessionProjectionRegistry),
 		ctx.plugin(SystemPrompt),
+		ctx.plugin(ToolRuntime),
+		ctx.plugin(Native),
 		ctx.plugin(McpResources),
 	];
-	await Promise.all(services.map((fiber) => fiber.await()));
 	for (const fiber of services) {
+		await fiber.await();
 		assert.equal(fiber.state, 2);
 	}
 	const clients: {
@@ -206,7 +221,7 @@ async function prompt(ctx: Context, key: ScopeKey) {
 
 function names(ctx: Context, key: ScopeKey) {
 	return ctx.tools
-		.schemas(key)
+		.getAll(key)
 		.map((schema) => schema.name)
 		.sort();
 }
