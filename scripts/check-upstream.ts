@@ -11,7 +11,11 @@ const localOnlyDisabled = new Set([
 	"tool-subagent-claude-code",
 	"tool-ralph",
 ]);
-const upstreamDisabledLocally = new Set(["tool-schedule", "tool-office"]);
+const upstreamDisabledLocally = new Set([
+	"tool-schedule",
+	"tool-document",
+	"tool-plugin-manager",
+]);
 
 const source = process.argv[2];
 if (!source) {

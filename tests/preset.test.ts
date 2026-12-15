@@ -60,8 +60,8 @@ test("every plugin has a unique row identity", () => {
 });
 
 test("PTC execution remains enabled without the deprecated presentation shim", () => {
-	const executor = plugin("tool-executor-ptc");
-	assert.equal(executor.name, "@deepseek-ai/dsh-tool-executor-ptc");
+	const executor = plugin("tool-registry-ptc");
+	assert.equal(executor.name, "@deepseek-ai/dsh-tool-registry-ptc");
 	assert.notEqual(executor.disabled, true);
 	assert.equal(
 		entries.some(
